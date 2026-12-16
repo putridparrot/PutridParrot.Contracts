@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <!-- The same language version on every target -->
+    <LangVersion>14</LangVersion>
+    <IsAotCompatible>true</IsAotCompatible>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <PackageId>PutridParrot.Contracts</PackageId>
+    <Description>Argument guards and design-by-contract checks (preconditions, postconditions and invariants) for .NET, with a source generator that writes the checks from attributes.</Description>
+    <PackageTags>guard;contracts;design-by-contract;precondition;postcondition;invariant;validation;source-generator</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <!-- Build the generator first, and ship it inside this package -->
+  <ItemGroup>
+    <ProjectReference Include="..\PutridParrot.Contracts.SourceGenerator\PutridParrot.Contracts.SourceGenerator.csproj"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+    <None Include="..\PutridParrot.Contracts.SourceGenerator\bin\$(Configuration)\netstandard2.0\PutridParrot.Contracts.SourceGenerator.dll"
+          Pack="true"
+          PackagePath="analyzers/dotnet/cs"
+          Visible="false" />
+  </ItemGroup>
+
+</Project>

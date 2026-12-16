@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="PutridParrot.Contracts.Example/PutridParrot.Contracts.Example.csproj" />
+  <Project Path="PutridParrot.Contracts.SourceGenerator.Tests/PutridParrot.Contracts.SourceGenerator.Tests.csproj" />
+  <Project Path="PutridParrot.Contracts.SourceGenerator/PutridParrot.Contracts.SourceGenerator.csproj" />
+  <Project Path="PutridParrot.Contracts.Tests/PutridParrot.Contracts.Tests.csproj" />
+  <Project Path="PutridParrot.Contracts/PutridParrot.Contracts.csproj" />
+</Solution>

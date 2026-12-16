@@ -1,0 +1,76 @@
+name: Build and Publish NuGet Package
+
+on:
+  push:
+    branches: [ main, master ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SOLUTION: PutridParrot.Contracts.slnx
+  CONFIGURATION: Release
+  # Every runtime that the library targets and the tests run on
+  DOTNET_VERSIONS: |
+    10.0.x
+    11.0.x
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSIONS }}
+
+    - name: Build solution
+      run: dotnet build ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }}
+
+    - name: Run tests
+      run: dotnet test ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }} --no-build --logger trx --results-directory TestResults
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results
+        path: TestResults/*.trx
+
+  # Only version tags are published, such as v1.0.0 or v1.0.0-preview.1
+  publish:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSIONS }}
+
+    - name: Pack
+      run: dotnet pack PutridParrot.Contracts/PutridParrot.Contracts.csproj --configuration ${{ env.CONFIGURATION }} --output ./artifacts /p:Version=${GITHUB_REF_NAME#v}
+
+    - name: Publish to NuGet
+      run: dotnet nuget push "./artifacts/*.nupkg" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: ./artifacts/*.nupkg
+        generate_release_notes: true
